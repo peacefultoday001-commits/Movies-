@@ -1,11 +1,12 @@
 import os
+import re
 import telebot
 from flask import Flask, redirect
 
 # --- APNI DETAILS YAHAN DALEIN ---
 BOT_TOKEN = "9207988651:AAFFxxvcOIluIqs49YNm1Gv9-EOHFaPPDJo"
 CHANNEL_USERNAME = "NewHindiMovies_WebSeries26"  # Bina '@' ke likhein
-RENDER_DOMAIN = "movies-efyp.onrender.com"      # Step 3 ke baad yahan update karein
+RENDER_DOMAIN = "movies-efyp.onrender.com"      # Bina 'https://' ke likhein
 # ----------------------------------
 
 bot = telebot.TeleBot(BOT_TOKEN)
@@ -20,12 +21,18 @@ def redirect_to_tg(post_id):
 def home():
     return "Bot is Running 24/7!"
 
-# 2. Telegram Bot System (Jab aap post forward karenge)
+# 2. Telegram Bot System (Jab aap Telegram Post ka URL bhejenge)
 @bot.message_handler(func=lambda message: True)
-def handle_forward(message):
-    if message.forward_from_chat and message.forward_from_chat.username == CHANNEL_USERNAME:
-        post_id = message.forward_from_message_id
-        # Masked Link Format (@ wala style)
+def handle_link(message):
+    text = (message.text or "").strip()
+    
+    # Telegram post URL se aakhiri number (post_id) nikalne ke liye
+    match = re.search(r't\.me/(?:c/\d+/|[a-zA-Z0-9_]+/)(\d+)', text)
+    
+    if match:
+        post_id = match.group(1)
+        
+        # Masked Link Format (@ wala style - bilkul pehle jaisa)
         masked_link = f"https://instagram.com@{RENDER_DOMAIN}/{post_id}"
         normal_link = f"https://{RENDER_DOMAIN}/{post_id}"
         
@@ -36,7 +43,11 @@ def handle_forward(message):
         )
         bot.reply_to(message, reply_text, parse_mode="Markdown")
     else:
-        bot.reply_to(message, "Kripya apne channel ki koi post yahan forward karein.")
+        bot.reply_to(
+            message, 
+            "Kripya apne Telegram channel ki post ka link bhejein.\n(Jaise: `https://t.me`)", 
+            parse_mode="Markdown"
+        )
 
 if __name__ == "__main__":
     import threading
