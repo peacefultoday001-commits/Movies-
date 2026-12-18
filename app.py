@@ -5,7 +5,7 @@ from flask import Flask, redirect
 # --- APNI DETAILS YAHAN DALEIN ---
 BOT_TOKEN = "9207988651:AAFFxxvcOIluIqs49YNm1Gv9-EOHFaPPDJo"
 CHANNEL_USERNAME = "NewHindiMovies_WebSeries26"  # Bina '@' ke likhein
-RENDER_DOMAIN = "https://onrender.com"      # Step 3 ke baad yahan update karein
+RENDER_DOMAIN = "https://movies-efyp.onrender.com"      # Step 3 ke baad yahan update karein
 # ----------------------------------
 
 bot = telebot.TeleBot(BOT_TOKEN)
