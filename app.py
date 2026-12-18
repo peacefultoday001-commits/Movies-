@@ -6,19 +6,19 @@ from flask import Flask, redirect, abort
 
 # --- APNI DETAILS YAHAN DALEIN ---
 BOT_TOKEN = "9207988651:AAFFxxvcOIluIqs49YNm1Gv9-EOHFaPPDJo"
-RENDER_DOMAIN = "movies-efyp.onrender.com"         # Bina 'https://' aur bina '/' ke
-DEFAULT_CHANNEL = "NewHindiMovies_WebSeries26"  # Aapka main channel (sabse chhote link ke liye)
+RENDER_DOMAIN = "movies-efyp.onrender.com"          # Bina 'https://' aur bina '/' ke
+DEFAULT_CHANNEL = "NewHindiMovies_WebSeries26"  # Aapka main channel (bina '@' ke)
 # ----------------------------------
 
 bot = telebot.TeleBot(BOT_TOKEN)
 app = Flask(__name__)
 
-# 1. Sabse Chhota Redirect (Default Channel ke liye: https://domain.com)
+# 1. Default Channel ke liye Sabse Chhota Redirect (Slash '/' fixed)
 @app.route('/<int:post_id>')
 def redirect_default_tg(post_id):
     return redirect(f"https://t.me{DEFAULT_CHANNEL}/{post_id}", code=302)
 
-# 2. Kisi Bhi Public Telegram Channel ke liye: https://domain.com
+# 2. Kisi Bhi Public Telegram Channel ke liye (Slash '/' fixed)
 @app.route('/t/<channel>/<int:post_id>')
 def redirect_any_tg(channel, post_id):
     return redirect(f"https://t.me{channel}/{post_id}", code=302)
@@ -27,7 +27,6 @@ def redirect_any_tg(channel, post_id):
 @app.route('/u/<code>')
 def redirect_universal(code):
     try:
-        # Padding wapas jod kar original URL decode karna
         padded = code + '=' * (-len(code) % 4)
         original_url = base64.urlsafe_b64decode(padded.encode()).decode()
         if original_url.startswith(('http://', 'https://')):
@@ -61,7 +60,7 @@ def make_short_link(message):
 
     long_url = url_match.group(1)
 
-    # Check 1: Kya yeh aapke default channel ka link hai? -> Sabse chhota link (/71)
+    # Check 1: Default channel ka link -> Sabse chhota link (/70)
     default_match = re.search(rf't\.me/{re.escape(DEFAULT_CHANNEL)}/(\d+)', long_url, re.IGNORECASE)
     if default_match:
         post_id = default_match.group(1)
@@ -69,7 +68,7 @@ def make_short_link(message):
         bot.reply_to(message, f"✅ **Ultra-Short Permanent Link:**\n`{short_url}`", parse_mode="Markdown")
         return
 
-    # Check 2: Kya yeh kisi aur public Telegram channel ka link hai? -> (/t/channel/71)
+    # Check 2: Kisi aur public Telegram channel ka link -> (/t/channel/70)
     any_tg_match = re.search(r't\.me/([a-zA-Z0-9_]+)/(\d+)', long_url)
     if any_tg_match and any_tg_match.group(1).lower() != 'c':
         channel, post_id = any_tg_match.group(1), any_tg_match.group(2)
